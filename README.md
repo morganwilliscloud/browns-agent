@@ -1,8 +1,7 @@
 # 🐶 Cleveland Browns Emotional Support Agent
 
 Demo agent for a 30-minute PyOhio talk, built with the [Strands Agents SDK](https://strandsagents.com).
-Each stage adds one building block. The agent is delusionally optimistic — it
-genuinely believes this is the Browns' year, every single year.
+Each stage adds one building block. 
 
 ## Setup
 
