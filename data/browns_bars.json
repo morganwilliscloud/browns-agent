@@ -1,0 +1,30 @@
+[
+  {
+    "name": "The Dawg House Tavern",
+    "address": "1533 W. 25th St, Ohio City",
+    "lat": 41.4848,
+    "lng": -81.7034,
+    "details": "Browns Backers chapter bar. 14 TVs, sound on for every Browns game. $4 Great Lakes drafts on Sundays."
+  },
+  {
+    "name": "Believeland Bar & Grill",
+    "address": "2042 E. 4th St, Downtown",
+    "lat": 41.4993,
+    "lng": -81.6903,
+    "details": "Official watch party location. Full kitchen until midnight, free shot when the Browns score a touchdown."
+  },
+  {
+    "name": "Lakeside Taproom",
+    "address": "789 Lakeside Ave, near the stadium",
+    "lat": 41.5066,
+    "lng": -81.6995,
+    "details": "Five-minute walk from the stadium. 30 taps, heavy on Ohio breweries. Gets loud on game day."
+  },
+  {
+    "name": "Kardiac Kids Taphouse",
+    "address": "421 Detroit Ave, Gordon Square",
+    "lat": 41.4847,
+    "lng": -81.7267,
+    "details": "Neighborhood spot named for the 1980 Browns. Half-price wings during games, dog-friendly patio."
+  }
+]

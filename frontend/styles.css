@@ -1,0 +1,104 @@
+/* Browns theme: orange #FF3C00, brown #311D00, charcoal background */
+
+.stApp {
+    background-color: #1a1a1a;
+}
+
+/* Header banner */
+.browns-header {
+    background: linear-gradient(90deg, #311D00 0%, #FF3C00 100%);
+    padding: 14px 22px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    border: 2px solid #FF3C00;
+}
+.browns-header h1 {
+    color: #fff8f0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+    margin: 0;
+    letter-spacing: 0.5px;
+}
+.browns-header p {
+    color: #ffd9c7;
+    margin: 2px 0 0 0;
+    font-size: 0.85rem;
+}
+
+/* Chat bubbles */
+[data-testid="stChatMessage"] {
+    border-radius: 14px;
+    margin-bottom: 6px;
+}
+[data-testid="stChatMessage"]:has([aria-label="Chat message from assistant"]) {
+    background-color: #2e1600;
+    border-left: 4px solid #FF3C00;
+}
+[data-testid="stChatMessage"]:has([aria-label="Chat message from user"]) {
+    background-color: #262626;
+    border-left: 4px solid #6b4a2b;
+}
+[data-testid="stChatMessage"] p,
+[data-testid="stChatMessage"] li {
+    color: #fff8f0 !important;
+}
+[data-testid="stChatMessage"] strong {
+    color: #ffb391 !important;
+}
+
+/* Emergency banner */
+.emergency-banner {
+    background: repeating-linear-gradient(45deg, #FF3C00, #FF3C00 18px, #311D00 18px, #311D00 36px);
+    border-radius: 12px;
+    padding: 3px;
+    margin: 10px 0;
+    animation: pulse 1.2s ease-in-out infinite;
+}
+.emergency-banner .inner {
+    background: #1a1a1a;
+    border-radius: 9px;
+    padding: 12px 18px;
+    text-align: center;
+}
+.emergency-banner h3 {
+    color: #FF3C00;
+    margin: 0;
+    font-size: 1.15rem;
+}
+.emergency-banner p {
+    color: #fff8f0;
+    margin: 4px 0 0 0;
+    font-size: 0.95rem;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.75; }
+}
+
+/* Pain gauge */
+.pain-label {
+    color: #fff8f0;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+}
+.pain-bar-bg {
+    background: #333;
+    border-radius: 9px;
+    height: 18px;
+    overflow: hidden;
+    border: 1px solid #555;
+}
+.pain-bar-fill {
+    height: 100%;
+    border-radius: 9px;
+    transition: width 0.8s ease, background-color 0.8s ease;
+}
+
+.browns-footer {
+    color: #8a7a6a;
+    text-align: center;
+    font-size: 0.8rem;
+    padding-top: 12px;
+}
