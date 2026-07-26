@@ -16,8 +16,8 @@ agent = Agent(
            get_draft_picks, get_tailgate_weather, find_nearest_bar],
 )
 
-agent("How did the Browns actually do in 2025? Real numbers.")
+agent("How many games did we lose by one score in 2025? Were we actually close to a winning season?")
 
 print("\n" + "-" * 60 + "\n")
 
-agent("Who did we take in the last draft? Any hope there?")
+agent("Was our defense or our offense the bigger problem in 2025? Use real numbers.")

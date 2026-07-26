@@ -10,7 +10,7 @@ agent = Agent(
     hooks=[LoggingHook()],
 )
 
-agent("How did the Browns do in 2025?")
+agent("How is the weather for tailgating today?")
 
 print("\n" + "=" * 60)
 print("What the loop built (agent.messages):")
