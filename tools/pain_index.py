@@ -23,7 +23,8 @@ def pain_level(value: int) -> str:
 
 
 @tool(context=True)
-def update_pain_index(delta: int, reason: str, tool_context: ToolContext) -> str:
+def update_pain_index(delta: int, reason: str, tool_context: ToolContext,
+                      code_red: bool = False) -> str:
     """Update the fan's emotional pain index after each exchange.
     Call this every turn to track how the fan is doing.
 
@@ -34,12 +35,21 @@ def update_pain_index(delta: int, reason: str, tool_context: ToolContext) -> str
                Cannot go below 0 — this IS Cleveland, there's always baseline pain.
         reason: Brief explanation of why pain changed (e.g., "mentioned 0-16 season",
                 "recalled 2021 playoff win", "checked score and Browns are winning")
+        code_red: Set True ONLY for an identity-level emergency: the fan says
+                  something POSITIVE about the Pittsburgh Steelers (praising them,
+                  admiring their stability, wondering what it's like to be their
+                  fan). Hating the Steelers is normal and healthy — never a code
+                  red. Pins the pain index at 10 regardless of delta.
     """
     state = tool_context.agent.state
     current = state.get("pain_index") or 0
 
-    delta = max(-3, min(5, delta))
-    new_value = max(0, min(10, current + delta))
+    if code_red:
+        new_value = 10
+        delta = new_value - current
+    else:
+        delta = max(-3, min(5, delta))
+        new_value = max(0, min(10, current + delta))
     level = pain_level(new_value)
 
     state.set("pain_index", new_value)
