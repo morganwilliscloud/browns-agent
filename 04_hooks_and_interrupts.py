@@ -2,7 +2,7 @@ from strands import Agent
 
 from hooks.logging_hook import LoggingHook
 from hooks.pain_monitor_hook import INTERRUPT_NAME, PainMonitorHook
-from personality import DELUSIONAL_OPTIMIST, PAIN_TRACKING_ADDENDUM
+from personality import TRUE_BELIEVER, PAIN_TRACKING_ADDENDUM
 from tools.browns_data import (
     get_draft_picks,
     get_player_season_stats,
@@ -14,7 +14,7 @@ from tools.pain_index import update_pain_index
 from tools.tailgate_weather import get_tailgate_weather
 
 agent = Agent(
-    system_prompt=DELUSIONAL_OPTIMIST + PAIN_TRACKING_ADDENDUM,
+    system_prompt=TRUE_BELIEVER + PAIN_TRACKING_ADDENDUM,
     tools=[get_season_games, get_player_season_stats, search_plays,
            get_draft_picks, get_tailgate_weather, find_nearest_bar,
            update_pain_index],

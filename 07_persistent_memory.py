@@ -21,7 +21,7 @@ from bedrock_agentcore.memory.integrations.strands.session_manager import AgentC
 
 from hooks.logging_hook import LoggingHook
 from hooks.pain_monitor_hook import INTERRUPT_NAME, PainMonitorHook
-from personality import DELUSIONAL_OPTIMIST, PAIN_TRACKING_ADDENDUM
+from personality import TRUE_BELIEVER, PAIN_TRACKING_ADDENDUM
 from tools.browns_data import (
     get_draft_picks,
     get_player_season_stats,
@@ -75,7 +75,7 @@ session_manager = AgentCoreMemorySessionManager(
 )
 
 agent = Agent(
-    system_prompt=DELUSIONAL_OPTIMIST + PAIN_TRACKING_ADDENDUM,
+    system_prompt=TRUE_BELIEVER + PAIN_TRACKING_ADDENDUM,
     model=model,
     tools=[get_season_games, get_player_season_stats, search_plays,
            get_draft_picks, get_tailgate_weather, find_nearest_bar,

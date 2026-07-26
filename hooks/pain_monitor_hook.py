@@ -72,6 +72,6 @@ class PainMonitorHook(HookProvider):
         if str(answer).strip().lower() not in ("y", "yes"):
             event.cancel_tool = (
                 "The fan declined the bar. They say they are 'fine'. They are "
-                "not fine. Comfort them with maximum delusional optimism and "
+                "not fine. Comfort them with maximum unshakable optimism and "
                 "gently remind them the offer stands."
             )

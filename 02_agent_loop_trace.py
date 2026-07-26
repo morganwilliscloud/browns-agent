@@ -1,11 +1,11 @@
 from strands import Agent
 
 from hooks.logging_hook import LoggingHook
-from personality import DELUSIONAL_OPTIMIST
+from personality import TRUE_BELIEVER
 from tools.tailgate_weather import get_tailgate_weather
 
 agent = Agent(
-    system_prompt=DELUSIONAL_OPTIMIST,
+    system_prompt=TRUE_BELIEVER,
     tools=[get_tailgate_weather], 
     hooks=[LoggingHook()],
 )

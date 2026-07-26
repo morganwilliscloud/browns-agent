@@ -48,7 +48,7 @@ def build_agent():
     from strands import Agent
 
     from hooks.pain_monitor_hook import PainMonitorHook
-    from personality import DELUSIONAL_OPTIMIST, PAIN_TRACKING_ADDENDUM
+    from personality import TRUE_BELIEVER, PAIN_TRACKING_ADDENDUM
     from tools.browns_data import (
         get_draft_picks,
         get_player_season_stats,
@@ -73,7 +73,7 @@ def build_agent():
         )
 
     return Agent(
-        system_prompt=DELUSIONAL_OPTIMIST + PAIN_TRACKING_ADDENDUM,
+        system_prompt=TRUE_BELIEVER + PAIN_TRACKING_ADDENDUM,
         model=model,
         tools=[get_season_games, get_player_season_stats, search_plays, get_draft_picks,
                get_tailgate_weather, find_nearest_bar, update_pain_index],
@@ -145,7 +145,7 @@ def run_agent(prompt: str) -> tuple[str, dict | None]:
 # ---- Header ----
 st.markdown(
     '<div class="browns-header"><h1>🐶 Cleveland Browns Emotional Support Agent</h1>'
-    '<p>Delusionally optimistic since 1999. This is our year. It is ALWAYS our year.</p></div>',
+    '<p>Believing since 1999. This is our year. It is ALWAYS our year.</p></div>',
     unsafe_allow_html=True,
 )
 

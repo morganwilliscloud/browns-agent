@@ -1,6 +1,6 @@
 from strands import Agent
 
-from personality import DELUSIONAL_OPTIMIST
+from personality import TRUE_BELIEVER
 from tools.browns_data import (
     get_draft_picks,
     get_player_season_stats,
@@ -11,7 +11,7 @@ from tools.find_bar import find_nearest_bar
 from tools.tailgate_weather import get_tailgate_weather
 
 agent = Agent(
-    system_prompt=DELUSIONAL_OPTIMIST,
+    system_prompt=TRUE_BELIEVER,
     tools=[get_season_games, get_player_season_stats, search_plays,
            get_draft_picks, get_tailgate_weather, find_nearest_bar],
 )

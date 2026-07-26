@@ -1,7 +1,8 @@
 # 🐶 Cleveland Browns Emotional Support Agent
 
 Demo agent for a 30-minute PyOhio talk, built with the [Strands Agents SDK](https://strandsagents.com).
-Each stage adds one building block. 
+Each stage adds one building block. The agent is unshakably optimistic — it
+genuinely believes this is the Browns' year, every single year.
 
 ## Setup
 
@@ -23,7 +24,7 @@ export BROWNS_MEMORY_ID=<printed id>
 
 | # | File | Concept | The moment |
 |---|------|---------|-----------|
-| 1 | `01_minimal_agent.py` | Agent in a few lines | Interactive chat, pure delusion, no tools |
+| 1 | `01_minimal_agent.py` | Agent in a few lines | Interactive chat, pure belief, no tools |
 | 2 | `02_agent_loop_trace.py` | The agent loop | Watch model → tool → model in `agent.messages` |
 | 3 | `03_tools.py` | Tools (`@tool`) | Real nflverse stats: 5-12 spun as "underestimated" |
 | 4 | `04_hooks_and_interrupts.py` | State + hooks + interrupts | DEFCON DAWG POUND → "Authorize Emergency Bar Protocol?" |

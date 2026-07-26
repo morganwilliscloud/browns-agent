@@ -1,8 +1,8 @@
 from strands import Agent
 
-from personality import DELUSIONAL_OPTIMIST
+from personality import TRUE_BELIEVER
 
-agent = Agent(system_prompt=DELUSIONAL_OPTIMIST)
+agent = Agent(system_prompt=TRUE_BELIEVER)
 
 print("Browns Fan Agent (type 'quit' to exit)")
 print("-" * 40)
