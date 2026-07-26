@@ -1,69 +1,82 @@
-import os
+"""Stage 6: Conversation management — context window hygiene.
+
+Every message in the conversation is re-sent to the model on every turn.
+A whole season of venting adds up. SummarizingConversationManager watches
+context and, when it gets too big, compresses the oldest messages into a
+summary — keeping the arc, dropping the words.
+
+In production it triggers automatically on context pressure. You won't hit
+that in a short demo, so this loop adds a `summarize` command that triggers
+the same compression on demand — watch the message count drop while the
+agent still remembers everything that mattered.
+
+Commands:  summarize  — force the compression now
+           history    — show what's actually in context
+           quit
+"""
 
 from strands import Agent
 from strands.agent.conversation_manager import SummarizingConversationManager
-from strands.models import BedrockModel
 
-from hooks.logging_hook import LoggingHook
-from hooks.pain_monitor_hook import PainMonitorHook
-from personality import TRUE_BELIEVER, PAIN_TRACKING_ADDENDUM
-from tools.browns_data import (
-    get_draft_picks,
-    get_player_season_stats,
-    get_season_games,
-    search_plays,
-)
-from tools.find_bar import find_nearest_bar
-from tools.pain_index import update_pain_index
-from tools.tailgate_weather import get_tailgate_weather
+from personality import TRUE_BELIEVER
+from tools.browns_data import get_season_games
 
-GUARDRAIL_ID = os.environ.get("BROWNS_GUARDRAIL_ID")
-if not GUARDRAIL_ID:
-    raise SystemExit("Run setup_guardrail.py first, then: export BROWNS_GUARDRAIL_ID=<id>")
-
-model = BedrockModel(
-    guardrail_id=GUARDRAIL_ID,
-    guardrail_version="DRAFT",
-    guardrail_trace="enabled",
-    guardrail_redact_input=True,
-    guardrail_redact_input_message="[Fan said something unspeakable about the Browns. Redacted for their own good.]",
+manager = SummarizingConversationManager(
+    summary_ratio=0.7,           # summarize the oldest 70% when triggered
+    preserve_recent_messages=2,  # never summarize the freshest messages
+    summarization_system_prompt=(
+        "Summarize this Browns fan's emotional journey concisely. Preserve: "
+        "their hot takes and predictions, moments of peak pain, and any "
+        "glimmers of hope. Note the overall trajectory of their season."
+    ),
 )
 
 agent = Agent(
-    system_prompt=TRUE_BELIEVER + PAIN_TRACKING_ADDENDUM,
-    model=model,
-    tools=[get_season_games, get_player_season_stats, search_plays,
-           get_draft_picks, get_tailgate_weather, find_nearest_bar,
-           update_pain_index],
-    hooks=[LoggingHook(), PainMonitorHook()],
-    conversation_manager=SummarizingConversationManager(
-        summary_ratio=0.5,
-        preserve_recent_messages=4,
-        summarization_system_prompt=(
-            "Summarize this Browns fan's emotional journey concisely. Preserve: "
-            "their hot takes and predictions, moments of peak pain, and any "
-            "glimmers of hope. Note the overall trajectory of their season."
-        ),
-    ),
+    system_prompt=TRUE_BELIEVER,
+    tools=[get_season_games],
+    conversation_manager=manager,
     callback_handler=None,
 )
 
-# Simulate a long conversation in one session to show summarization in action.
-# In a real interactive session (like 01_minimal_agent.py with a loop), this
-# would kick in organically once you've chatted long enough.
-season = [
-    "Week 1: WE WON! 24-10! This is the year, I'm telling you. 12-5, book it.",
-    "Week 4: Lost three straight. The o-line is a turnstile.",
-    "Week 7: We just lost to a backup QB making his first career start.",
-    "Week 10: I watched us miss a 28-yard field goal to lose by 2.",
-    "Week 14: Mathematically eliminated. In November. Again.",
-]
 
-for check_in in season:
-    print(f"\n🏈 Fan: {check_in}")
-    agent(check_in)
+def show_history():
+    print(f"\n  --- context: {len(agent.messages)} messages ---")
+    for i, msg in enumerate(agent.messages):
+        for block in msg["content"]:
+            if "text" in block:
+                print(f"  [{i}] {msg['role']:<9} {block['text'][:70]!r}")
+            elif "toolUse" in block:
+                print(f"  [{i}] {msg['role']:<9} toolUse: {block['toolUse']['name']}")
+            elif "toolResult" in block:
+                print(f"  [{i}] {msg['role']:<9} toolResult")
+    print()
 
-print(f"\n{'=' * 60}")
-print(f"Messages in context: {len(agent.messages)}")
-print("(In a longer session the manager would compress early messages into a")
-print(" summary — keeping the arc, dropping the verbatim text.)")
+
+print("Browns Fan Agent — conversation management demo")
+print("Commands: summarize | history | quit")
+print("=" * 60)
+
+while True:
+    user_input = input("\n🏈 You: ").strip()
+    if user_input.lower() in ("quit", "exit", "q"):
+        print("Go Browns!")
+        break
+    if not user_input:
+        continue
+
+    if user_input.lower() == "history":
+        show_history()
+        continue
+
+    if user_input.lower() == "summarize":
+        before = len(agent.messages)
+        manager.reduce_context(agent)   # what auto-triggers on context pressure
+        print(f"\n  📦 Compressed {before} messages -> {len(agent.messages)}")
+        print("  The oldest messages are now one summary — ask the agent "
+              "something from earlier to prove it still remembers.")
+        show_history()
+        continue
+
+    result = agent(user_input)
+    print(f"\n🐶 Agent: {result}")
+    print(f"   [context: {len(agent.messages)} messages]")
