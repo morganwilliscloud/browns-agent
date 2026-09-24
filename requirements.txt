@@ -1,5 +1,9 @@
-strands-agents>=1.38.0
-bedrock-agentcore[strands-agents]>=0.1.0
+strands-agents>=1.57.0,<2
+strands-harness==0.1.2
+ollama>=0.6.0
+python-dotenv>=1.2.2
+mem0-strands==0.1.1
+mem0ai==2.0.20
 boto3>=1.35.0
 nflreadpy>=0.1.0
 streamlit>=1.40.0

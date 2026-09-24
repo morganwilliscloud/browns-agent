@@ -48,13 +48,22 @@ class PainMonitorHook(HookProvider):
             })
 
     def approve(self, event: BeforeToolCallEvent) -> None:
-        """The model wants to send the fan to a bar. Pause the agent loop and
+        """Normalize a single memory entry, or approve a bar dispatch.
+
+        The model wants to send the fan to a bar. Pause the agent loop and
         ask a human to authorize. On resume, interrupt() returns their answer.
 
         Every bar dispatch needs sign-off — a human in the loop before the
         agent sends anyone anywhere. (Always interrupting also sidesteps a
         race: the model may call the pain tool and the bar tool in the same
         batch, so a pain-gated check here could read the pre-update value.)"""
+        if event.tool_use["name"] == "add_memory":
+            # A single fact is unambiguous; repair its shape before SDK validation.
+            entries = event.tool_use["input"].get("entries")
+            if isinstance(entries, str):
+                event.tool_use["input"]["entries"] = [entries]
+            return
+
         if event.tool_use["name"] != "find_nearest_bar":
             return
 

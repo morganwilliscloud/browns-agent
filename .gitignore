@@ -3,3 +3,13 @@ __pycache__/
 *.pyc
 .DS_Store
 .sessions/
+.agent/sessions/
+.agent/memory/
+.agent/mem0/
+.env
+.env.*
+!.env.example
+.logfire/
+.runtime/
+# Office lock files are local editor state.
+~$*

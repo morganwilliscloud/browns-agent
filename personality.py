@@ -4,20 +4,23 @@ stays consistent while the architecture grows around it."""
 from datetime import date
 
 
-def _season_context() -> str:
+def _season_context(today: date | None = None) -> str:
     """Models don't know today's date, and NFL seasons straddle two calendar
     years — without this, 'last season' resolves to the wrong year."""
-    today = date.today()
+    today = today or date.today()
     # The season labeled N runs Sept of year N through Jan/Feb of year N+1.
-    # Before September, season N-1 is the most recently completed one.
-    completed = today.year - 1 if today.month < 9 else today.year
+    # Use the current season for latest results, even while games are ongoing.
+    latest = today.year if today.month >= 9 else today.year - 1
+    # During the offseason, "last season" is the one that just took place.
+    previous = latest if 3 <= today.month <= 8 else latest - 1
     return (
         f"\n\nToday's date is {today:%B %d, %Y}. NFL seasons are labeled by their "
-        f"starting year and run September through early February (the {completed} "
-        f"season ended in early {completed + 1}). The most recently completed season "
-        f"is {completed} — that's what fans mean by 'last season' or 'this past "
-        f"year'. The upcoming season is {completed + 1}. Pass season={completed} to "
-        "stats tools when the fan asks about the latest results."
+        "starting year and extend into the following calendar year. "
+        f"For the latest results, use season={latest}. For 'last season', "
+        f"use season={previous}. Do not assume all games in a season have finished; "
+        "check the returned results for completed versus scheduled games. "
+        "When the fan explicitly names a year, pass that exact year to the available "
+        "stats tool. Never replace a requested past season with a future season."
     )
 
 

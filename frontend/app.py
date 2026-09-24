@@ -42,7 +42,25 @@ st.markdown(f"<style>{(Path(__file__).parent / 'styles.css').read_text()}</style
             unsafe_allow_html=True)
 
 
+@st.cache_resource
+def get_harness_memory():
+    """Share the local database connection across browser sessions, not agents."""
+    from importlib import import_module
+
+    store = import_module("08_strands_harness").get_memory()
+    # Initialize under Streamlit's cache lock before concurrent sessions use it.
+    _ = store.client
+    return store
+
+
 def build_agent():
+    if "--harness" in sys.argv:
+        from importlib import import_module
+
+        return import_module("08_strands_harness").build_agent(
+            memory_store=get_harness_memory()
+        )
+
     import os
 
     from strands import Agent
@@ -142,12 +160,97 @@ def run_agent(prompt: str) -> tuple[str, dict | None]:
     return str(result), find_recommended_bar()
 
 
+def render_memories() -> None:
+    """Inspect the same Mem0 client the agent uses, without opening another DB."""
+    with st.expander("🧠 Saved memories", expanded=False):
+        store = get_harness_memory()
+        if store.extraction:
+            st.caption("Background extraction is enabled for this memory store.")
+        else:
+            st.caption(
+                "Background extraction is off. The agent chooses facts to save "
+                "with add_memory; Mem0 stores them and retrieves relevant facts later."
+            )
+        st.button("Refresh memories", key="refresh_memories")
+
+        try:
+            payload = store.client.mem0.get_all(filters=store.scope, top_k=100)
+        except Exception as exc:
+            st.error(f"Could not read saved memories: {exc}")
+        else:
+            memories = sorted(
+                payload.get("results", []),
+                key=lambda item: item.get("updated_at") or item.get("created_at") or "",
+                reverse=True,
+            )
+            st.caption(
+                f"Showing {len(memories)} saved memories (up to 100) "
+                f"for {store.scope['user_id']}."
+            )
+            if memories:
+                st.dataframe(
+                    [
+                        {
+                            "Saved fact": item["memory"],
+                            "Created": item.get("created_at"),
+                            "Updated": item.get("updated_at"),
+                        }
+                        for item in memories
+                    ],
+                    hide_index=True,
+                    width="stretch",
+                )
+            else:
+                st.info(
+                    'No saved facts yet. Try: "My lucky jersey is number 73. '
+                    'Remember that for next time."'
+                )
+            if st.checkbox("Show raw records", key="show_raw_memories"):
+                st.json(payload)
+
+        # Show attempted writes separately from the records actually in Mem0.
+        calls = {}
+        results = {}
+        for message in agent.messages:
+            for block in message.get("content", []):
+                call = block.get("toolUse")
+                if call and call["name"] == "add_memory":
+                    calls[call["toolUseId"]] = call["input"].get("entries", [])
+                result = block.get("toolResult")
+                if result:
+                    results[result["toolUseId"]] = result
+
+        st.markdown("**Agent save calls**")
+        st.caption("From this chat's available tool history. Saved records are shown above.")
+        if calls:
+            st.dataframe(
+                [
+                    {
+                        "Requested facts": (
+                            "\n".join(str(entry) for entry in entries)
+                            if isinstance(entries, list)
+                            else str(entries)
+                        ),
+                        "Tool status": results.get(call_id, {}).get("status", "pending"),
+                        "Result": json.dumps(results.get(call_id, {}).get("content", [])),
+                    }
+                    for call_id, entries in calls.items()
+                ],
+                hide_index=True,
+                width="stretch",
+            )
+        else:
+            st.caption("No add_memory calls in this chat yet.")
+
+
 # ---- Header ----
 st.markdown(
     '<div class="browns-header"><h1>🐶 Cleveland Browns Emotional Support Agent</h1>'
     '<p>Believing since 1999. This is our year. It is ALWAYS our year.</p></div>',
     unsafe_allow_html=True,
 )
+if "--harness" in sys.argv:
+    render_memories()
 
 # ---- Sidebar: pain gauge ----
 PAIN_COLORS = ["#2ecc40", "#2ecc40", "#2ecc40", "#ffdc00", "#ffdc00",

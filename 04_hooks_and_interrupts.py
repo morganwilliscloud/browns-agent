@@ -1,3 +1,5 @@
+import json
+
 from strands import Agent
 
 from hooks.logging_hook import LoggingHook
@@ -42,6 +44,9 @@ def chat(prompt: str) -> None:
     print(f"\n🐶 Agent: {result}")
     print(f"   [Pain Index: {agent.state.get('pain_index') or 0}/10 "
           f"{agent.state.get('pain_level') or '🟢 Manageable'}]")
+
+    # Uncomment to show the in-process conversation and state after each turn.
+    # print(json.dumps({"conversation": agent.messages, "state": agent.state.get()}, indent=2, default=str))
 
 
 # Turn 1: calm factual question — delta ≈ 0, even though the answer is 3-14

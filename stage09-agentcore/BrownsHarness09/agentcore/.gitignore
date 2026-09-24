@@ -1,0 +1,15 @@
+# Secrets (local environment files are never committed)
+.env.local
+
+# CDK Build Artifacts
+cdk/cdk.out/
+cdk/node_modules/
+
+# Deployment state and logs include account and resource identifiers.
+.cli/
+
+# Keep each deployer's actual AWS account configuration local.
+aws-targets.json
+
+# Ephemeral Staging
+.cache/*

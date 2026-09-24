@@ -16,25 +16,25 @@ Commands:  summarize  — force the compression now
 """
 
 from strands import Agent
-from strands.agent.conversation_manager import SummarizingConversationManager
+from strands.experimental.context_manager import ContextManager, Offload
 
 from personality import TRUE_BELIEVER
 from tools.browns_data import get_season_games
 
-manager = SummarizingConversationManager(
-    summary_ratio=0.7,           # summarize the oldest 70% when triggered
-    preserve_recent_messages=2,  # never summarize the freshest messages
-    summarization_system_prompt=(
-        "Summarize this Browns fan's emotional journey concisely. Preserve: "
-        "their hot takes and predictions, moments of peak pain, and any "
-        "glimmers of hope. Note the overall trajectory of their season."
-    ),
-)
+# context_manager=ContextManager(
+#         strategies=[
+#             # When the context window hits 85% utilization, summarize the
+#             # oldest messages into a single summary message.
+#             # The 2 most recent matching messages are never touched.
+#             Offload.summarize("*").when(utilization=0.85, preserve_recent=2),
+#         ],
+#         stash=False,
+#     )
 
 agent = Agent(
     system_prompt=TRUE_BELIEVER,
     tools=[get_season_games],
-    conversation_manager=manager,
+    context_manager="auto",
     callback_handler=None,
 )
 
